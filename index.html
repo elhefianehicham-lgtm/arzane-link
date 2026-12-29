@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arzane Link · WhatsApp Maroc</title>
+<style>
+body{background:#151514;color:#faf7ef;font:17px/1.5 system-ui;margin:8vh auto;padding:0 6%;max-width:520px}
+b{color:#ff8845;letter-spacing:3px}h1{font-size:clamp(34px,7vw,52px);line-height:1.06}
+input,textarea,output,button{display:block;width:100%;box-sizing:border-box;padding:16px;border-radius:12px;border:1px solid #535351;background:#242422;color:inherit;font:inherit;margin:8px 0 22px;overflow-wrap:anywhere}
+button{background:#ff8845;color:black;font-weight:700;cursor:pointer}button:disabled{opacity:.45}a{color:#ffad70}
+</style>
+<b>ARZANE / LINK</b>
+<h1>Un clic pour t’écrire.</h1>
+<label>Mobile marocain<input type="tel" placeholder="06 12 34 56 78"></label>
+<label>Message proposé<textarea dir="auto" rows="3">Bonjour, je souhaite connaître vos disponibilités.</textarea></label>
+<output aria-live="polite"></output>
+<button disabled>Copier le lien</button>
+<a hidden target="_blank" rel="noreferrer">Tester sur WhatsApp ↗</a>
+<script>function makeLink(phone, message = '') {
+  const digits = phone.replace(/[\s().-]/g, '').replace(/^(?:\+212|00212|212|0)/, '');
+  if (!/^[67]\d{8}$/.test(digits)) return '';
+  return 'https://wa.me/212' + digits +
+    (message.trim() ? '?text=' + encodeURIComponent(message.trim()) : '');
+}
+if (typeof module !== 'undefined') module.exports = makeLink;
+</script>
+<script>
+const [phone,msg,result,copy,openLink]=document.querySelectorAll('input,textarea,output,button,a');
+function update(){
+ const url=makeLink(phone.value,msg.value);
+ result.textContent=url||'Entre un mobile en 06, 07 ou +212 6/7.';
+ copy.disabled=openLink.hidden=!url;
+ openLink.href=url;
+ copy.textContent='Copier le lien';
+}
+copy.onclick=async()=>{
+ try{await navigator.clipboard.writeText(result.textContent);copy.textContent='Lien copié ✓'}
+ catch{window.prompt('Copie ce lien',result.textContent)}
+};
+document.oninput=update;
+update();
+</script></html>
